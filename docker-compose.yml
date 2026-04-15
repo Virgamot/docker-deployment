@@ -150,6 +150,8 @@ services:
     depends_on:
       config-server:
         condition: service_healthy
+      keycloak:
+        condition: service_healthy
     environment:
       - CONFIGSERVER_IMPORT=configserver:${CONFIG_SERVER_URL}
       - SPRING_CLOUD_CONFIG_FAIL_FAST=true
@@ -157,6 +159,8 @@ services:
       - DISCOVERY_SERVICE_URL=${DISCOVERY_SERVICE_URL}
       - REDIS_HOST=${REDIS_HOST}
       - ZIPKIN_URL=${ZIPKIN_URL}
+      - KEYCLOAK_URL=${KEYCLOAK_URL}
+      - JWK_SET_URL=${JWK_SET_URL}
 
   postgres:
     image: "postgres:16.1"
@@ -275,7 +279,9 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:24.0
     container_name: "keycloak"
-    command: start-dev # start keycloak in development mode
+    command: start-dev --import-realm # start keycloak in development mode
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
     environment:
       - KEYCLOAK_ADMIN=${KEYCLOAK_USER}
       - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_PASSWORD}
